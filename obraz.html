@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Проверка образа и артов</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #eaecec;
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 36px;
+      min-height: 100vh;
+    }
+
+    /* Левая колонка — игровой макет (точная оригинальная сетка 1:1) */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 24px;
+    }
+
+    .preview-card {
+      background: #eaecec;
+      padding: 24px 32px;
+      border-radius: 10px;
+      border: 1px solid #d0d4d6;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .zoom-wrapper {
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    /* Строго content-box для всей игровой таблицы, как в оригинальном HTML игры */
+    .game-grid,
+    .game-grid table,
+    .game-grid tbody,
+    .game-grid tr,
+    .game-grid td,
+    .game-grid div {
+      box-sizing: content-box;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .game-grid table {
+      margin: auto;
+    }
+
+    /* Ячейки слотов — строго без отступов, с точным фоном плашки */
+    .slot-cell {
+      padding: 0;
+      margin: 0;
+      line-height: 0;
+      font-size: 0;
+      text-align: center;
+      vertical-align: middle;
+      background-repeat: no-repeat;
+      background-position: 0 0;
+      overflow: hidden;
+    }
+
+    /* Арты внутри обычных слотов — ровно 1:1 без апскейла и без сдвигов */
+    .slot-cell img {
+      display: block;
+      margin: 0 auto;
+      padding: 0;
+      border: 0;
+      position: relative;
+    }
+
+    /* Ячейки колец — сохраняем точный padding-left из оригинальной верстки */
+    .ring-cell {
+      padding-top: 0;
+      padding-right: 0;
+      padding-bottom: 0;
+      margin: 0;
+      height: 27px;
+      line-height: 27px;
+      font-size: 0;
+      text-align: left;
+      vertical-align: middle;
+      background-repeat: no-repeat;
+      background-position: 0 0;
+    }
+    .ring-cell img {
+      display: inline-block;
+      vertical-align: middle;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      position: relative;
+    }
+
+    /* Разделители слева и справа от образа */
+    .side-bar {
+      padding: 0;
+      margin: 0;
+      line-height: 0;
+      font-size: 0;
+    }
+    .side-bar img {
+      display: block;
+      border: 0;
+    }
+
+    /* Контейнер образа строго 82x236, картинка 739x2127 вписывается ровно в область */
+    .avatar-cell {
+      width: 82px;
+      height: 236px;
+      background-color: #9B9FA2;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      line-height: 0;
+      font-size: 0;
+    }
+    .avatar-cell img {
+      width: 82px;
+      height: 236px;
+      object-fit: fill;
+      display: block;
+      border: 0;
+    }
+
+    /* Подсветка слота при наведении на его строку справа */
+    .slot-highlight {
+      outline: 2px solid #ff5436;
+      outline-offset: -2px;
+    }
+
+    /* Панель управления масштабом и фоном под макетом */
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+      background: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #d0d4d6;
+      font-size: 12px;
+      max-width: 380px;
+    }
+    .preview-toolbar select, .preview-toolbar button {
+      padding: 4px 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      background: #f8f9fa;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .preview-toolbar button:hover {
+      background: #e9ecef;
+    }
+    .toolbar-check {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+    }
+
+    /* Правая колонка — кнопки Обзор и проверка размеров */
+    .controls-panel {
+      background: #ffffff;
+      border: 1px solid #d0d4d6;
+      border-radius: 10px;
+      padding: 18px 20px;
+      width: 490px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+
+    .controls-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .controls-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .btn-reset {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: #f1f3f5;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-reset:hover {
+      background: #e9ecef;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6c757d;
+      margin: 14px 0 8px;
+      font-weight: 700;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+      border: 1px solid #e9ecef;
+      border-radius: 7px;
+      margin-bottom: 7px;
+      background: #fafbfc;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .upload-row:hover {
+      border-color: #adb5bd;
+      background: #f4f6f8;
+    }
+    .upload-row.avatar-row {
+      background: #f0f7ff;
+      border-color: #b6d4fe;
+    }
+
+    .upload-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slot-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #212529;
+    }
+    .slot-expected {
+      font-size: 11px;
+      color: #6c757d;
+      font-weight: 400;
+    }
+
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .browse-btn {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #2b3035;
+      color: #fff;
+      font-size: 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .browse-btn:hover {
+      background: #111;
+    }
+    .browse-btn input[type="file"] {
+      display: none;
+    }
+
+    .clear-btn {
+      padding: 3px 7px;
+      font-size: 11px;
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      color: #666;
+      cursor: pointer;
+    }
+    .clear-btn:hover {
+      color: #d6336c;
+      border-color: #d6336c;
+    }
+
+    .status-line {
+      font-size: 11.5px;
+      color: #495057;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .file-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 190px;
+      color: #555;
+    }
+    .right-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Кнопки микро-сдвига X/Y для проверки центровки */
+    .nudge-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      padding: 1px 3px;
+    }
+    .nudge-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 10px;
+      padding: 1px 4px;
+      color: #495057;
+      border-radius: 3px;
+      line-height: 1;
+    }
+    .nudge-btn:hover {
+      background: #e9ecef;
+      color: #000;
+    }
+    .offset-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: #6c757d;
+      min-width: 34px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .dim-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #e9ecef;
+      color: #212529;
+      white-space: nowrap;
+    }
+    .dim-ok {
+      background: #d3f9d8;
+      color: #1b5e20;
+    }
+    .dim-warn {
+      background: #ffe3e3;
+      color: #c92a2a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Левая часть: макет персонажа из игры -->
+  <div class="preview-panel">
+    <div class="preview-card" id="previewCard">
+      <div class="zoom-wrapper" id="zoomWrapper">
+        <table class="game-grid" width="218" height="236" cellspacing="0" cellpadding="0" border="0">
+          <tbody>
+            <!-- Верхний ряд: Браслет Л / Амулет / Браслет П -->
+            <tr>
+              <td colspan="5" align="center">
+                <div id="item_list">
+                  <table height="30" cellspacing="0" cellpadding="0" border="0">
+                    <tbody>
+                      <tr>
+                        <td id="cell-top-left" class="slot-cell" width="72" height="30" background="images/slots/shmotki_shablon2_01.gif" align="center" valign="middle">
+                          <img id="img-top-left" src="images/item/bra.gif">
+                        </td>
+                        <td id="cell-top-mid" class="slot-cell" width="74" height="30" background="images/slots/shmotki_shablon2_02.gif" align="center" valign="middle">
+                          <img id="img-top-mid" src="" style="display:none;">
+                        </td>
+                        <td id="cell-top-right" class="slot-cell" width="72" height="30" background="images/slots/shmotki_shablon2_03.gif" align="center" valign="middle">
+                          <img id="img-top-right" src="images/item/bra.gif" data-mirror="1" style="transform: rotateY(180deg)">
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Центральный блок: Левые слоты + Образ + Правые слоты -->
+            <tr>
+              <td width="67" height="236">
+                <table width="67" height="236" cellspacing="0" cellpadding="0" border="0">
+                  <tbody>
+                    <tr>
+                      <td id="cell-li1" class="slot-cell" width="67" height="28" background="images/slots/li1.gif" align="center" valign="middle">
+                        <!--акс ссылка-->
+                        <img id="img-li1" src="images/item/acc_zac_acc.gif">
+                      </td>
+                    </tr>
+                    <tr>
+                      <td id="cell-li2" class="slot-cell" width="67" height="56" background="images/slots/li2.gif" align="center" valign="middle">
+                        <!--оружие RH ссылка-->
+                        <img id="img-li2" src="images/item/rh_zac_rh.gif">
+                      </td>
+                    </tr>
+                    <tr>
+                      <td id="cell-li3" class="slot-cell" width="67" height="77" background="images/slots/li3.gif" align="center" valign="middle">
+                        <!--верх ссылка-->
+                        <img id="img-li3" src="images/item/vo_zac_vo.gif">
+                      </td>
+                    </tr>
+                    <tr>
+                      <td id="cell-li4" class="slot-cell" width="67" height="75" background="images/slots/li4.gif" align="center" valign="middle">
+                        <!--низ ссылка-->
+                        <img id="img-li4" src="images/item/no_zac_no.gif">
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+
+              <td class="side-bar" width="5" height="236"><img src="images/slots/l.gif" width="5" height="236"></td>
+
+              <!-- ОБРАЗ: область 82x236, в которую вписывается 739x2127 -->
+              <td id="cell-obraz" class="avatar-cell" width="82" height="236" bgcolor="#9B9FA2" align="center" valign="middle">
+                <!--образ ссылка-->
+                <img id="img-obraz" src="obraz.png" border="0">
+              </td>
+
+              <td class="side-bar" width="5" height="236"><img src="images/slots/r.gif" width="5" height="236"></td>
+
+              <td width="67" height="236">
+                <table width="67" height="236" cellspacing="0" cellpadding="0" border="0">
+                  <tbody>
+                    <tr>
+                      <td id="cell-ri1" class="slot-cell" width="67" height="53" background="images/slots/ri1.gif" align="center" valign="middle">
+                        <!--голова ссылка-->
+                        <img id="img-ri1" src="images/item/gu_zac_gu.gif">
+                      </td>
+                    </tr>
+                    <tr>
+                      <td id="cell-ri2" class="slot-cell" width="67" height="57" background="images/slots/ri2.gif" align="center" valign="middle">
+                        <!--щит/вторая рука ссылка-->
+                        <img id="img-ri2" src="" style="display:none;">
+                      </td>
+                    </tr>
+                    <tr>
+                      <td id="cell-ri3" class="slot-cell" width="67" height="73" background="images/slots/ri3.gif" align="center" valign="middle">
+                        <!--штаны ссылка-->
+                        <img id="img-ri3" src="images/item/sh_zac_sh.gif">
+                      </td>
+                    </tr>
+                    <tr>
+                      <td id="cell-ri4" class="slot-cell" width="67" height="53" background="images/slots/ri4.gif" align="center" valign="middle">
+                        <!--обувь ссылка-->
+                        <img id="img-ri4" src="images/item/bo_zac_bo.gif">
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Нижний ряд: Наруч Л / Пояс / Наруч П -->
+            <tr>
+              <td colspan="5" align="center">
+                <table height="30" cellspacing="0" cellpadding="0" border="0">
+                  <tbody>
+                    <tr>
+                      <td id="cell-bot-left" class="slot-cell" width="72" height="30" background="images/slots/shmotki_shablon2_13.gif" align="center" valign="middle">
+                        <img id="img-bot-left" src="images/item/bra.gif">
+                      </td>
+                      <td id="cell-bot-mid" class="slot-cell" width="74" height="30" background="images/slots/shmotki_shablon2_14.gif" align="center" valign="middle">
+                        <img id="img-bot-mid" src="images/item/poyas.gif">
+                      </td>
+                      <td id="cell-bot-right" class="slot-cell" width="72" height="30" background="images/slots/shmotki_shablon2_15.gif" align="center" valign="middle">
+                        <img id="img-bot-right" src="images/item/bra.gif" data-mirror="1" style="transform: rotateY(180deg)">
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td colspan="5" align="center" height="15">&nbsp;</td>
+            </tr>
+
+            <!-- Ряд колец -->
+            <tr>
+              <td colspan="5" align="center">
+                <table height="27" cellspacing="0" cellpadding="0" border="0">
+                  <tbody>
+                    <tr>
+                      <td id="cell-ring1" class="ring-cell" width="36" height="27" background="images/slots/user_rings_01.png" style="padding-left: 15px;">
+                        <img id="img-ring1" src="images/item/kol.gif">
+                      </td>
+                      <td id="cell-ring2" class="ring-cell" width="31" height="27" background="images/slots/user_rings_02.png" style="padding-left: 7px;">
+                        <img id="img-ring2" src="images/item/kol.gif">
+                      </td>
+                      <td id="cell-ring3" class="ring-cell" width="38" height="27" background="images/slots/user_rings_03.png" style="padding-left: 7px;">
+                        <img id="img-ring3" src="images/item/kol.gif">
+                      </td>
+                      <td id="cell-ring4" class="ring-cell" width="38" height="27" background="images/slots/user_rings_04.png" style="padding-left: 4px;">
+                        <img id="img-ring4" src="" style="display:none;">
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Настройки просмотра -->
+    <div class="preview-toolbar">
+      <label>Масштаб:
+        <select id="zoomSelect">
+          <option value="1" selected>100% (игра)</option>
+          <option value="1.5">150%</option>
+          <option value="2">200%</option>
+          <option value="3">300%</option>
+        </select>
+      </label>
+      <label>Фон образа:
+        <select id="bgSelect">
+          <option value="#9B9FA2" selected>Серый (#9B9FA2)</option>
+          <option value="#ffffff">Белый (#FFFFFF)</option>
+          <option value="#161819">Тёмный (#161819)</option>
+          <option value="transparent">Прозрачный</option>
+        </select>
+      </label>
+      <label class="toolbar-check" title="Автоматически выравнивает непрозрачную часть арта ровно по центру внутренней рамки слота">
+        <input type="checkbox" id="autoCenterToggle">
+        Авто-центр артов по рамке слота
+      </label>
+    </div>
+  </div>
+
+  <!-- Правая часть: панель загрузки через Обзор -->
+  <div class="controls-panel">
+    <div class="controls-header">
+      <h2>Загрузка образа и артов</h2>
+      <button type="button" class="btn-reset" onclick="location.reload()">Сбросить всё</button>
+    </div>
+
+    <div id="controlsContainer"></div>
+  </div>
+
+  <script>
+    // frameCenter: точный визуальный центр внутренней рамки каждого слота (в пикселях плашки)
+    const SLOTS_CONFIG = [
+      {
+        section: 'Персонаж (вписывание 739×2127 в область 82×236)',
+        items: [
+          {
+            id: 'obraz',
+            label: 'Образ персонажа',
+            expectedText: 'ожидается 739×2127 (область 82×236)',
+            expectedW: 739,
+            expectedH: 2127,
+            isAvatar: true
+          }
+        ]
+      },
+      {
+        section: 'Левая колонка (арты 1:1)',
+        items: [
+          { id: 'li1', label: 'Слот Л1 — Аксессуар', expectedText: '67×28', frameCenter: [39.5, 14] },
+          { id: 'li2', label: 'Слот Л2 — Оружие (RH)', expectedText: '67×56', frameCenter: [34.5, 28] },
+          { id: 'li3', label: 'Слот Л3 — Верх / Броня', expectedText: '67×77', frameCenter: [31.5, 38.5] },
+          { id: 'li4', label: 'Слот Л4 — Низ / Поножи', expectedText: '67×75', frameCenter: [36.5, 37.5] }
+        ]
+      },
+      {
+        section: 'Правая колонка (арты 1:1)',
+        items: [
+          { id: 'ri1', label: 'Слот П1 — Голова', expectedText: '67×53', frameCenter: [30.5, 26.5] },
+          { id: 'ri2', label: 'Слот П2 — Левая рука / Щит', expectedText: '67×57', frameCenter: [34.5, 28.5] },
+          { id: 'ri3', label: 'Слот П3 — Штаны', expectedText: '67×73', frameCenter: [34.5, 36.5] },
+          { id: 'ri4', label: 'Слот П4 — Обувь', expectedText: '67×53', frameCenter: [30.5, 26.5] }
+        ]
+      },
+      {
+        section: 'Верхние слоты (высота 30 px)',
+        items: [
+          { id: 'top-left', label: 'Верх Л — Браслет 1', expectedText: '72×30', frameCenter: [41, 15] },
+          { id: 'top-mid', label: 'Верх Центр — Амулет / Кулон', expectedText: '74×30', frameCenter: [37, 15] },
+          { id: 'top-right', label: 'Верх П — Браслет 2 (отзеркален)', expectedText: '72×30', frameCenter: [31, 15] }
+        ]
+      },
+      {
+        section: 'Нижние слоты (высота 30 px)',
+        items: [
+          { id: 'bot-left', label: 'Низ Л — Наруч 1', expectedText: '72×30', frameCenter: [41, 15] },
+          { id: 'bot-mid', label: 'Низ Центр — Пояс', expectedText: '74×30', frameCenter: [37, 15] },
+          { id: 'bot-right', label: 'Низ П — Наруч 2 (отзеркален)', expectedText: '72×30', frameCenter: [31, 15] }
+        ]
+      },
+      {
+        section: 'Кольца (высота 27 px)',
+        items: [
+          { id: 'ring1', label: 'Кольцо 1', expectedText: '23×23 в слоте 51×27', isRing: true },
+          { id: 'ring2', label: 'Кольцо 2', expectedText: '23×23 в слоте 38×27', isRing: true },
+          { id: 'ring3', label: 'Кольцо 3', expectedText: '23×23 в слоте 45×27', isRing: true },
+          { id: 'ring4', label: 'Кольцо 4', expectedText: '23×23 в слоте 42×27', isRing: true }
+        ]
+      }
+    ];
+
+    const slotControls = [];
+    const container = document.getElementById('controlsContainer');
+    const autoCenterToggle = document.getElementById('autoCenterToggle');
+
+    // Вычисляет центр непрозрачных пикселей картинки и возвращает сдвиг (dx, dy) для попадания в frameCenter
+    function computeAutoCenterOffset(imgEl, frameCenter) {
+      if (!frameCenter || !imgEl.naturalWidth || !imgEl.naturalHeight) return [0, 0];
+      try {
+        const w = imgEl.naturalWidth;
+        const h = imgEl.naturalHeight;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(imgEl, 0, 0);
+        const data = ctx.getImageData(0, 0, w, h).data;
+
+        let minX = w, maxX = -1, minY = h, maxY = -1;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const alpha = data[(y * w + x) * 4 + 3];
+            if (alpha > 15) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX < minX || maxY < minY) return [0, 0];
+
+        let artCenterX = (minX + maxX + 1) / 2;
+        if (imgEl.dataset.mirror === '1') {
+          artCenterX = w - artCenterX;
+        }
+        const artCenterY = (minY + maxY + 1) / 2;
+
+        const dx = Math.round(frameCenter[0] - artCenterX);
+        const dy = Math.round(frameCenter[1] - artCenterY);
+        return [dx, dy];
+      } catch (err) {
+        return [0, 0];
+      }
+    }
+
+    SLOTS_CONFIG.forEach(group => {
+      const sec = document.createElement('div');
+      sec.className = 'section-title';
+      sec.textContent = group.section;
+      container.appendChild(sec);
+
+      group.items.forEach(item => {
+        const imgEl = document.getElementById('img-' + item.id);
+        const cellEl = document.getElementById('cell-' + item.id);
+
+        let offsetX = 0;
+        let offsetY = 0;
+
+        const row = document.createElement('div');
+        row.className = 'upload-row' + (item.isAvatar ? ' avatar-row' : '');
+
+        row.addEventListener('mouseenter', () => cellEl && cellEl.classList.add('slot-highlight'));
+        row.addEventListener('mouseleave', () => cellEl && cellEl.classList.remove('slot-highlight'));
+
+        const top = document.createElement('div');
+        top.className = 'upload-top';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.innerHTML = `<span class="slot-name">${item.label}</span> <span class="slot-expected">(${item.expectedText})</span>`;
+
+        const actions = document.createElement('div');
+        actions.className = 'file-actions';
+
+        const labelBtn = document.createElement('label');
+        labelBtn.className = 'browse-btn';
+        labelBtn.textContent = 'Обзор...';
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'image/*';
+        labelBtn.appendChild(fileInput);
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'clear-btn';
+        clearBtn.title = 'Очистить слот';
+        clearBtn.textContent = '✕';
+
+        actions.appendChild(labelBtn);
+        actions.appendChild(clearBtn);
+
+        top.appendChild(titleWrap);
+        top.appendChild(actions);
+
+        const statusLine = document.createElement('div');
+        statusLine.className = 'status-line';
+
+        const fileLabel = document.createElement('span');
+        fileLabel.className = 'file-label';
+
+        const rightMeta = document.createElement('div');
+        rightMeta.className = 'right-meta';
+
+        let offsetReadout = null;
+
+        // Для артов добавляем кнопки тонкой подгонки X / Y на 1px
+        if (!item.isAvatar) {
+          const nudgeBox = document.createElement('span');
+          nudgeBox.className = 'nudge-box';
+          nudgeBox.title = 'Сдвиг арта по X / Y (клик по цифрам сбрасывает в 0,0)';
+
+          const btnLeft = document.createElement('button');
+          btnLeft.type = 'button';
+          btnLeft.className = 'nudge-btn';
+          btnLeft.textContent = '◀';
+          btnLeft.onclick = () => applyOffset(offsetX - 1, offsetY);
+
+          const btnRight = document.createElement('button');
+          btnRight.type = 'button';
+          btnRight.className = 'nudge-btn';
+          btnRight.textContent = '▶';
+          btnRight.onclick = () => applyOffset(offsetX + 1, offsetY);
+
+          const btnUp = document.createElement('button');
+          btnUp.type = 'button';
+          btnUp.className = 'nudge-btn';
+          btnUp.textContent = '▲';
+          btnUp.onclick = () => applyOffset(offsetX, offsetY - 1);
+
+          const btnDown = document.createElement('button');
+          btnDown.type = 'button';
+          btnDown.className = 'nudge-btn';
+          btnDown.textContent = '▼';
+          btnDown.onclick = () => applyOffset(offsetX, offsetY + 1);
+
+          offsetReadout = document.createElement('span');
+          offsetReadout.className = 'offset-readout';
+          offsetReadout.textContent = '0,0';
+          offsetReadout.onclick = () => applyOffset(0, 0);
+
+          nudgeBox.appendChild(btnLeft);
+          nudgeBox.appendChild(btnRight);
+          nudgeBox.appendChild(btnUp);
+          nudgeBox.appendChild(btnDown);
+          nudgeBox.appendChild(offsetReadout);
+          rightMeta.appendChild(nudgeBox);
+        }
+
+        const dimBadge = document.createElement('span');
+        dimBadge.className = 'dim-badge';
+        rightMeta.appendChild(dimBadge);
+
+        statusLine.appendChild(fileLabel);
+        statusLine.appendChild(rightMeta);
+
+        row.appendChild(top);
+        row.appendChild(statusLine);
+        container.appendChild(row);
+
+        function applyOffset(x, y) {
+          offsetX = x;
+          offsetY = y;
+          imgEl.style.left = offsetX + 'px';
+          imgEl.style.top = offsetY + 'px';
+          if (offsetReadout) {
+            offsetReadout.textContent = `${offsetX},${offsetY}`;
+            offsetReadout.style.color = (offsetX !== 0 || offsetY !== 0) ? '#d6336c' : '#6c757d';
+          }
+        }
+
+        function recalcAlignment() {
+          if (item.isAvatar) return;
+          if (autoCenterToggle.checked && item.frameCenter && imgEl.getAttribute('src') && imgEl.style.display !== 'none') {
+            const [dx, dy] = computeAutoCenterOffset(imgEl, item.frameCenter);
+            applyOffset(dx, dy);
+          } else {
+            applyOffset(0, 0);
+          }
+        }
+
+        function updateDimensionsDisplay(customFileName) {
+          const rawSrc = imgEl.getAttribute('src');
+          if (!rawSrc || imgEl.style.display === 'none') {
+            fileLabel.textContent = 'Пусто';
+            dimBadge.textContent = '—';
+            dimBadge.className = 'dim-badge';
+            applyOffset(0, 0);
+            return;
+          }
+
+          const displayName = customFileName || rawSrc.split('/').pop();
+          fileLabel.textContent = displayName;
+          fileLabel.title = displayName;
+
+          const measure = () => {
+            const w = imgEl.naturalWidth;
+            const h = imgEl.naturalHeight;
+            if (!w || !h) return;
+
+            if (item.expectedW && item.expectedH) {
+              if (w === item.expectedW && h === item.expectedH) {
+                dimBadge.textContent = `${w}×${h} px ✓`;
+                dimBadge.className = 'dim-badge dim-ok';
+              } else {
+                const ratioMatch = Math.abs((w / h) - (item.expectedW / item.expectedH)) < 0.01;
+                dimBadge.textContent = ratioMatch
+                  ? `${w}×${h} px (пропорции ок)`
+                  : `${w}×${h} px (не ${item.expectedW}×${item.expectedH})`;
+                dimBadge.className = ratioMatch ? 'dim-badge dim-ok' : 'dim-badge dim-warn';
+              }
+            } else {
+              dimBadge.textContent = `${w}×${h} px`;
+              dimBadge.className = 'dim-badge';
+              recalcAlignment();
+            }
+          };
+
+          if (imgEl.complete && imgEl.naturalWidth > 0) {
+            measure();
+          } else {
+            imgEl.onload = measure;
+          }
+        }
+
+        slotControls.push({ recalcAlignment });
+        updateDimensionsDisplay();
+
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          imgEl.style.display = item.isRing ? 'inline-block' : 'block';
+          imgEl.src = url;
+          updateDimensionsDisplay(file.name);
+        });
+
+        clearBtn.addEventListener('click', () => {
+          fileInput.value = '';
+          imgEl.removeAttribute('src');
+          imgEl.style.display = 'none';
+          updateDimensionsDisplay();
+        });
+      });
+    });
+
+    autoCenterToggle.addEventListener('change', () => {
+      slotControls.forEach(c => c.recalcAlignment());
+    });
+
+    const zoomSelect = document.getElementById('zoomSelect');
+    const zoomWrapper = document.getElementById('zoomWrapper');
+    const previewCard = document.getElementById('previewCard');
+
+    zoomSelect.addEventListener('change', (e) => {
+      const scale = parseFloat(e.target.value);
+      zoomWrapper.style.transform = `scale(${scale})`;
+      const baseHeight = 338;
+      previewCard.style.paddingBottom = (24 + baseHeight * (scale - 1)) + 'px';
+    });
+
+    document.getElementById('bgSelect').addEventListener('change', (e) => {
+      const cell = document.getElementById('cell-obraz');
+      cell.style.backgroundColor = e.target.value;
+    });
+  </script>
+</body>
+</html>
