@@ -75,13 +75,15 @@
       overflow: hidden;
     }
 
-    /* Арты внутри обычных слотов — ровно 1:1 без апскейла и без сдвигов */
+    /* Арты внутри обычных слотов */
     .slot-cell img {
       display: block;
       margin: 0 auto;
       padding: 0;
       border: 0;
       position: relative;
+      max-width: 100%;
+      max-height: 100%;
     }
 
     /* Ячейки колец — сохраняем точный padding-left из оригинальной верстки */
@@ -97,6 +99,7 @@
       vertical-align: middle;
       background-repeat: no-repeat;
       background-position: 0 0;
+      overflow: hidden;
     }
     .ring-cell img {
       display: inline-block;
@@ -105,6 +108,8 @@
       padding: 0;
       border: 0;
       position: relative;
+      max-width: 23px;
+      max-height: 23px;
     }
 
     /* Разделители слева и справа от образа */
@@ -156,7 +161,7 @@
       border-radius: 8px;
       border: 1px solid #d0d4d6;
       font-size: 12px;
-      max-width: 380px;
+      max-width: 390px;
     }
     .preview-toolbar select, .preview-toolbar button {
       padding: 4px 8px;
@@ -184,7 +189,7 @@
       border: 1px solid #d0d4d6;
       border-radius: 10px;
       padding: 18px 20px;
-      width: 490px;
+      width: 500px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.06);
     }
 
@@ -369,6 +374,10 @@
       background: #ffe3e3;
       color: #c92a2a;
     }
+    .dim-scaled {
+      background: #e7f5ff;
+      color: #1864ab;
+    }
   </style>
 </head>
 <body>
@@ -393,7 +402,7 @@
                           <img id="img-top-mid" src="" style="display:none;">
                         </td>
                         <td id="cell-top-right" class="slot-cell" width="72" height="30" background="images/slots/shmotki_shablon2_03.gif" align="center" valign="middle">
-                          <img id="img-top-right" src="images/item/bra.gif" data-mirror="1" style="transform: rotateY(180deg)">
+                          <img id="img-top-right" src="images/item/bra.gif" data-mirror="1">
                         </td>
                       </tr>
                     </tbody>
@@ -409,25 +418,21 @@
                   <tbody>
                     <tr>
                       <td id="cell-li1" class="slot-cell" width="67" height="28" background="images/slots/li1.gif" align="center" valign="middle">
-                        <!--акс ссылка-->
                         <img id="img-li1" src="images/item/acc_zac_acc.gif">
                       </td>
                     </tr>
                     <tr>
                       <td id="cell-li2" class="slot-cell" width="67" height="56" background="images/slots/li2.gif" align="center" valign="middle">
-                        <!--оружие RH ссылка-->
                         <img id="img-li2" src="images/item/rh_zac_rh.gif">
                       </td>
                     </tr>
                     <tr>
                       <td id="cell-li3" class="slot-cell" width="67" height="77" background="images/slots/li3.gif" align="center" valign="middle">
-                        <!--верх ссылка-->
                         <img id="img-li3" src="images/item/vo_zac_vo.gif">
                       </td>
                     </tr>
                     <tr>
                       <td id="cell-li4" class="slot-cell" width="67" height="75" background="images/slots/li4.gif" align="center" valign="middle">
-                        <!--низ ссылка-->
                         <img id="img-li4" src="images/item/no_zac_no.gif">
                       </td>
                     </tr>
@@ -439,7 +444,6 @@
 
               <!-- ОБРАЗ: область 82x236, в которую вписывается 739x2127 -->
               <td id="cell-obraz" class="avatar-cell" width="82" height="236" bgcolor="#9B9FA2" align="center" valign="middle">
-                <!--образ ссылка-->
                 <img id="img-obraz" src="obraz.png" border="0">
               </td>
 
@@ -450,25 +454,21 @@
                   <tbody>
                     <tr>
                       <td id="cell-ri1" class="slot-cell" width="67" height="53" background="images/slots/ri1.gif" align="center" valign="middle">
-                        <!--голова ссылка-->
                         <img id="img-ri1" src="images/item/gu_zac_gu.gif">
                       </td>
                     </tr>
                     <tr>
                       <td id="cell-ri2" class="slot-cell" width="67" height="57" background="images/slots/ri2.gif" align="center" valign="middle">
-                        <!--щит/вторая рука ссылка-->
                         <img id="img-ri2" src="" style="display:none;">
                       </td>
                     </tr>
                     <tr>
                       <td id="cell-ri3" class="slot-cell" width="67" height="73" background="images/slots/ri3.gif" align="center" valign="middle">
-                        <!--штаны ссылка-->
                         <img id="img-ri3" src="images/item/sh_zac_sh.gif">
                       </td>
                     </tr>
                     <tr>
                       <td id="cell-ri4" class="slot-cell" width="67" height="53" background="images/slots/ri4.gif" align="center" valign="middle">
-                        <!--обувь ссылка-->
                         <img id="img-ri4" src="images/item/bo_zac_bo.gif">
                       </td>
                     </tr>
@@ -490,7 +490,7 @@
                         <img id="img-bot-mid" src="images/item/poyas.gif">
                       </td>
                       <td id="cell-bot-right" class="slot-cell" width="72" height="30" background="images/slots/shmotki_shablon2_15.gif" align="center" valign="middle">
-                        <img id="img-bot-right" src="images/item/bra.gif" data-mirror="1" style="transform: rotateY(180deg)">
+                        <img id="img-bot-right" src="images/item/bra.gif" data-mirror="1">
                       </td>
                     </tr>
                   </tbody>
@@ -548,6 +548,10 @@
           <option value="transparent">Прозрачный</option>
         </select>
       </label>
+      <label class="toolbar-check" title="Масштабирует крупные арты (например 670x530) под размер слота (67x53)">
+        <input type="checkbox" id="adaptLargeToggle" checked>
+        Адаптация крупных артов под слот
+      </label>
       <label class="toolbar-check" title="Автоматически выравнивает непрозрачную часть арта ровно по центру внутренней рамки слота">
         <input type="checkbox" id="autoCenterToggle">
         Авто-центр артов по рамке слота
@@ -566,7 +570,8 @@
   </div>
 
   <script>
-    // frameCenter: точный визуальный центр внутренней рамки каждого слота (в пикселях плашки)
+    // slotW / slotH — базовый размер слота/арта (например, 67x53 для слота П1, куда можно загрузить 670x530)
+    // frameCenter — визуальный центр внутренней рамки слота в координатах (slotW × slotH)
     const SLOTS_CONFIG = [
       {
         section: 'Персонаж (вписывание 739×2127 в область 82×236)',
@@ -582,46 +587,46 @@
         ]
       },
       {
-        section: 'Левая колонка (арты 1:1)',
+        section: 'Левая колонка (базовый размер или кратное увеличение)',
         items: [
-          { id: 'li1', label: 'Слот Л1 — Аксессуар', expectedText: '67×28', frameCenter: [39.5, 14] },
-          { id: 'li2', label: 'Слот Л2 — Оружие (RH)', expectedText: '67×56', frameCenter: [34.5, 28] },
-          { id: 'li3', label: 'Слот Л3 — Верх / Броня', expectedText: '67×77', frameCenter: [31.5, 38.5] },
-          { id: 'li4', label: 'Слот Л4 — Низ / Поножи', expectedText: '67×75', frameCenter: [36.5, 37.5] }
+          { id: 'li1', label: 'Слот Л1 — Аксессуар', expectedText: 'база 67×28', slotW: 67, slotH: 28, frameCenter: [39.5, 14] },
+          { id: 'li2', label: 'Слот Л2 — Оружие (RH)', expectedText: 'база 67×56', slotW: 67, slotH: 56, frameCenter: [34.5, 28] },
+          { id: 'li3', label: 'Слот Л3 — Верх / Броня', expectedText: 'база 67×77', slotW: 67, slotH: 77, frameCenter: [31.5, 38.5] },
+          { id: 'li4', label: 'Слот Л4 — Низ / Поножи', expectedText: 'база 67×75', slotW: 67, slotH: 75, frameCenter: [36.5, 37.5] }
         ]
       },
       {
-        section: 'Правая колонка (арты 1:1)',
+        section: 'Правая колонка (базовый размер или кратное увеличение)',
         items: [
-          { id: 'ri1', label: 'Слот П1 — Голова', expectedText: '67×53', frameCenter: [30.5, 26.5] },
-          { id: 'ri2', label: 'Слот П2 — Левая рука / Щит', expectedText: '67×57', frameCenter: [34.5, 28.5] },
-          { id: 'ri3', label: 'Слот П3 — Штаны', expectedText: '67×73', frameCenter: [34.5, 36.5] },
-          { id: 'ri4', label: 'Слот П4 — Обувь', expectedText: '67×53', frameCenter: [30.5, 26.5] }
+          { id: 'ri1', label: 'Слот П1 — Голова', expectedText: 'база 67×53 (напр. 670×530)', slotW: 67, slotH: 53, frameCenter: [30.5, 26.5] },
+          { id: 'ri2', label: 'Слот П2 — Левая рука / Щит', expectedText: 'база 67×57', slotW: 67, slotH: 57, frameCenter: [34.5, 28.5] },
+          { id: 'ri3', label: 'Слот П3 — Штаны', expectedText: 'база 67×73', slotW: 67, slotH: 73, frameCenter: [34.5, 36.5] },
+          { id: 'ri4', label: 'Слот П4 — Обувь', expectedText: 'база 67×53', slotW: 67, slotH: 53, frameCenter: [30.5, 26.5] }
         ]
       },
       {
         section: 'Верхние слоты (высота 30 px)',
         items: [
-          { id: 'top-left', label: 'Верх Л — Браслет 1', expectedText: '72×30', frameCenter: [41, 15] },
-          { id: 'top-mid', label: 'Верх Центр — Амулет / Кулон', expectedText: '74×30', frameCenter: [37, 15] },
-          { id: 'top-right', label: 'Верх П — Браслет 2 (отзеркален)', expectedText: '72×30', frameCenter: [31, 15] }
+          { id: 'top-left', label: 'Верх Л — Браслет 1', expectedText: 'база 72×30', slotW: 72, slotH: 30, frameCenter: [41, 15] },
+          { id: 'top-mid', label: 'Верх Центр — Амулет / Кулон', expectedText: 'база 74×30', slotW: 74, slotH: 30, frameCenter: [37, 15] },
+          { id: 'top-right', label: 'Верх П — Браслет 2 (отзеркален)', expectedText: 'база 72×30', slotW: 72, slotH: 30, frameCenter: [31, 15] }
         ]
       },
       {
         section: 'Нижние слоты (высота 30 px)',
         items: [
-          { id: 'bot-left', label: 'Низ Л — Наруч 1', expectedText: '72×30', frameCenter: [41, 15] },
-          { id: 'bot-mid', label: 'Низ Центр — Пояс', expectedText: '74×30', frameCenter: [37, 15] },
-          { id: 'bot-right', label: 'Низ П — Наруч 2 (отзеркален)', expectedText: '72×30', frameCenter: [31, 15] }
+          { id: 'bot-left', label: 'Низ Л — Наруч 1', expectedText: 'база 72×30', slotW: 72, slotH: 30, frameCenter: [41, 15] },
+          { id: 'bot-mid', label: 'Низ Центр — Пояс', expectedText: 'база 74×30', slotW: 74, slotH: 30, frameCenter: [37, 15] },
+          { id: 'bot-right', label: 'Низ П — Наруч 2 (отзеркален)', expectedText: 'база 72×30', slotW: 72, slotH: 30, frameCenter: [31, 15] }
         ]
       },
       {
-        section: 'Кольца (высота 27 px)',
+        section: 'Кольца (область 23×23 px)',
         items: [
-          { id: 'ring1', label: 'Кольцо 1', expectedText: '23×23 в слоте 51×27', isRing: true },
-          { id: 'ring2', label: 'Кольцо 2', expectedText: '23×23 в слоте 38×27', isRing: true },
-          { id: 'ring3', label: 'Кольцо 3', expectedText: '23×23 в слоте 45×27', isRing: true },
-          { id: 'ring4', label: 'Кольцо 4', expectedText: '23×23 в слоте 42×27', isRing: true }
+          { id: 'ring1', label: 'Кольцо 1', expectedText: 'база 23×23', slotW: 23, slotH: 23, isRing: true },
+          { id: 'ring2', label: 'Кольцо 2', expectedText: 'база 23×23', slotW: 23, slotH: 23, isRing: true },
+          { id: 'ring3', label: 'Кольцо 3', expectedText: 'база 23×23', slotW: 23, slotH: 23, isRing: true },
+          { id: 'ring4', label: 'Кольцо 4', expectedText: 'база 23×23', slotW: 23, slotH: 23, isRing: true }
         ]
       }
     ];
@@ -629,24 +634,25 @@
     const slotControls = [];
     const container = document.getElementById('controlsContainer');
     const autoCenterToggle = document.getElementById('autoCenterToggle');
+    const adaptLargeToggle = document.getElementById('adaptLargeToggle');
 
-    // Вычисляет центр непрозрачных пикселей картинки и возвращает сдвиг (dx, dy) для попадания в frameCenter
-    function computeAutoCenterOffset(imgEl, frameCenter) {
-      if (!frameCenter || !imgEl.naturalWidth || !imgEl.naturalHeight) return [0, 0];
+    // Вычисляет сдвиг (dx, dy) для попадания центра непрозрачной области в frameCenter (в координатах slotW × slotH)
+    function computeAutoCenterOffset(imgEl, item, renderedW, renderedH) {
+      if (!item.frameCenter || !imgEl.naturalWidth || !imgEl.naturalHeight) return [0, 0];
       try {
-        const w = imgEl.naturalWidth;
-        const h = imgEl.naturalHeight;
+        const natW = imgEl.naturalWidth;
+        const natH = imgEl.naturalHeight;
         const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
+        canvas.width = natW;
+        canvas.height = natH;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(imgEl, 0, 0);
-        const data = ctx.getImageData(0, 0, w, h).data;
+        const data = ctx.getImageData(0, 0, natW, natH).data;
 
-        let minX = w, maxX = -1, minY = h, maxY = -1;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const alpha = data[(y * w + x) * 4 + 3];
+        let minX = natW, maxX = -1, minY = natH, maxY = -1;
+        for (let y = 0; y < natH; y++) {
+          for (let x = 0; x < natW; x++) {
+            const alpha = data[(y * natW + x) * 4 + 3];
             if (alpha > 15) {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
@@ -659,12 +665,18 @@
 
         let artCenterX = (minX + maxX + 1) / 2;
         if (imgEl.dataset.mirror === '1') {
-          artCenterX = w - artCenterX;
+          artCenterX = natW - artCenterX;
         }
         const artCenterY = (minY + maxY + 1) / 2;
 
-        const dx = Math.round(frameCenter[0] - artCenterX);
-        const dy = Math.round(frameCenter[1] - artCenterY);
+        const scaleX = renderedW / natW;
+        const scaleY = renderedH / natH;
+
+        const scaledCenterX = artCenterX * scaleX;
+        const scaledCenterY = artCenterY * scaleY;
+
+        const dx = Math.round(item.frameCenter[0] - scaledCenterX);
+        const dy = Math.round(item.frameCenter[1] - scaledCenterY);
         return [dx, dy];
       } catch (err) {
         return [0, 0];
@@ -683,6 +695,7 @@
 
         let offsetX = 0;
         let offsetY = 0;
+        let wasScaled = false;
 
         const row = document.createElement('div');
         row.className = 'upload-row' + (item.isAvatar ? ' avatar-row' : '');
@@ -731,7 +744,6 @@
 
         let offsetReadout = null;
 
-        // Для артов добавляем кнопки тонкой подгонки X / Y на 1px
         if (!item.isAvatar) {
           const nudgeBox = document.createElement('span');
           nudgeBox.className = 'nudge-box';
@@ -785,24 +797,89 @@
         row.appendChild(statusLine);
         container.appendChild(row);
 
+        function applyTransform() {
+          const mirrorPart = imgEl.dataset.mirror === '1' ? ' rotateY(180deg)' : '';
+          imgEl.style.transform = `translate(${offsetX}px, ${offsetY}px)${mirrorPart}`;
+        }
+
         function applyOffset(x, y) {
           offsetX = x;
           offsetY = y;
-          imgEl.style.left = offsetX + 'px';
-          imgEl.style.top = offsetY + 'px';
+          applyTransform();
           if (offsetReadout) {
             offsetReadout.textContent = `${offsetX},${offsetY}`;
             offsetReadout.style.color = (offsetX !== 0 || offsetY !== 0) ? '#d6336c' : '#6c757d';
           }
         }
 
+        function applySlotSizing() {
+          if (item.isAvatar) return [82, 236];
+
+          const natW = imgEl.naturalWidth;
+          const natH = imgEl.naturalHeight;
+          if (!natW || !natH) return [item.slotW || natW, item.slotH || natH];
+
+          const targetW = item.slotW || natW;
+          const targetH = item.slotH || natH;
+          const isOversized = natW > targetW || natH > targetH;
+
+          if (adaptLargeToggle.checked && isOversized) {
+            // Вписываем крупный арт (например 670x530) в базовый слот (67x53) с сохранением пропорций
+            const ratio = Math.min(targetW / natW, targetH / natH);
+            const fitW = Math.round(natW * ratio);
+            const fitH = Math.round(natH * ratio);
+
+            imgEl.style.width = fitW + 'px';
+            imgEl.style.height = fitH + 'px';
+            imgEl.style.maxWidth = 'none';
+            imgEl.style.maxHeight = 'none';
+            imgEl.style.objectFit = 'contain';
+            wasScaled = true;
+            return [fitW, fitH];
+          } else {
+            imgEl.style.width = '';
+            imgEl.style.height = '';
+            imgEl.style.maxWidth = item.isRing ? '23px' : '100%';
+            imgEl.style.maxHeight = item.isRing ? '23px' : '100%';
+            imgEl.style.objectFit = '';
+            wasScaled = false;
+            return [natW, natH];
+          }
+        }
+
         function recalcAlignment() {
           if (item.isAvatar) return;
+          const [renderedW, renderedH] = applySlotSizing();
+
           if (autoCenterToggle.checked && item.frameCenter && imgEl.getAttribute('src') && imgEl.style.display !== 'none') {
-            const [dx, dy] = computeAutoCenterOffset(imgEl, item.frameCenter);
+            const [dx, dy] = computeAutoCenterOffset(imgEl, item, renderedW, renderedH);
             applyOffset(dx, dy);
           } else {
             applyOffset(0, 0);
+          }
+
+          const natW = imgEl.naturalWidth;
+          const natH = imgEl.naturalHeight;
+          if (natW && natH && item.slotW && item.slotH) {
+            const exactMatch = (natW === item.slotW && natH === item.slotH);
+            const ratioMatch = Math.abs((natW / natH) - (item.slotW / item.slotH)) < 0.01;
+            const isMultiple = (natW % item.slotW === 0) && (natH % item.slotH === 0) && (natW / item.slotW === natH / item.slotH);
+
+            if (exactMatch) {
+              dimBadge.textContent = `${natW}×${natH} px ✓`;
+              dimBadge.className = 'dim-badge dim-ok';
+            } else if (wasScaled && (isMultiple || ratioMatch)) {
+              const mult = natW / item.slotW;
+              const multLabel = Number.isInteger(mult) ? ` ${mult}×` : '';
+              dimBadge.textContent = `${natW}×${natH} → ${renderedW}×${renderedH}${multLabel} ✓`;
+              dimBadge.className = 'dim-badge dim-ok';
+            } else if (wasScaled) {
+              dimBadge.textContent = `${natW}×${natH} → ${renderedW}×${renderedH} (пропорции!)`;
+              dimBadge.className = 'dim-badge dim-warn';
+            } else {
+              dimBadge.textContent = `${natW}×${natH} px`;
+              dimBadge.className = 'dim-badge';
+            }
           }
         }
 
@@ -837,8 +914,6 @@
                 dimBadge.className = ratioMatch ? 'dim-badge dim-ok' : 'dim-badge dim-warn';
               }
             } else {
-              dimBadge.textContent = `${w}×${h} px`;
-              dimBadge.className = 'dim-badge';
               recalcAlignment();
             }
           };
@@ -869,6 +944,10 @@
           updateDimensionsDisplay();
         });
       });
+    });
+
+    adaptLargeToggle.addEventListener('change', () => {
+      slotControls.forEach(c => c.recalcAlignment());
     });
 
     autoCenterToggle.addEventListener('change', () => {
